@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BARAConnect – Authentication and Authorization Flow</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'linear', htmlLabels: true } });
+  </script>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#596579; --line:#d8deea; --paper:#ffffff; --bg:#f3f5f9; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:32px; background:var(--bg); color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+    main { max-width:1200px; margin:0 auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:30px; }
+    h1 { margin:0 0 8px; font-size:26px; }
+    .subtitle { margin:0 0 24px; color:var(--muted); line-height:1.5; }
+    .diagram { overflow-x:auto; padding:18px 8px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .mermaid { min-width:850px; text-align:center; }
+    .legend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+    .item { border:1px solid var(--line); border-radius:9px; padding:13px; }
+    .item strong { display:block; margin-bottom:5px; }
+    .item span { color:var(--muted); font-size:14px; line-height:1.45; }
+    .note { margin-top:20px; padding:14px 16px; background:#f5f7fb; border-left:4px solid #64748b; line-height:1.55; }
+    @media (max-width:700px) { body{padding:10px} main{padding:16px}.legend{grid-template-columns:1fr} }
+    @media print { body{padding:0;background:#fff} main{max-width:none;border:0;border-radius:0;padding:12mm} .diagram{overflow:visible} .mermaid{min-width:0} }
+  </style>
+</head>
+<body>
+<main>
+  <h1>BARAConnect – Authentication and Authorization Flow</h1>
+  <p class="subtitle">Laboratory Activity 06 · JWT Authentication · NestJS API · MySQL Database</p>
+  <section class="diagram">
+    <pre class="mermaid">
+flowchart TD
+    A([User]) --> B[Login Page]
+    B -->|Username and password| C[Application Server – NestJS]
+    C --> D[Authentication Process]
+    D --> E[(MySQL Database – UserAccount)]
+    E -->|Find account and return PasswordHash, Role, AccountStatus| D
+    D --> F{Account exists, active, and password valid?}
+    F -->|No| G[Server Response: 401 Unauthorized]
+    G --> B
+    F -->|Yes| H[Generate signed JWT]
+    H --> I[Return JWT to user]
+    I --> J[User sends request with Bearer token]
+    J --> K[JWT Authentication Guard]
+    K --> L{Token valid and not expired?}
+    L -->|No| M[Server Response: 401 Unauthorized]
+    L -->|Yes| N[Authorization – Roles Guard]
+    N --> O{Role allowed and record ownership valid?}
+    O -->|No| P[Server Response: 403 Forbidden]
+    O -->|Yes| Q[Protected Resource / Business Logic]
+    Q --> R[(MySQL Database)]
+    R --> S[Server Response: 200 OK / 201 Created]
+    S --> T([User receives result])
+    M --> T
+    P --> T
+    classDef fail fill:#fff1f2,stroke:#be123c,color:#881337;
+    classDef success fill:#ecfdf5,stroke:#047857,color:#064e3b;
+    class G,M,P fail;
+    class S success;
+    </pre>
+  </section>
+  <section class="legend">
+    <div class="item"><strong>Authentication</strong><span>Checks the username, password, account status, and JWT validity. Failure returns 401.</span></div>
+    <div class="item"><strong>Authorization</strong><span>Checks the user's role and, when applicable, ownership of the resident record. Failure returns 403.</span></div>
+    <div class="item"><strong>Protected resource</strong><span>Runs the requested BARAConnect operation only after authentication and authorization succeed.</span></div>
+  </section>
+  <div class="note"><strong>Security note:</strong> Passwords are compared against a securely stored password hash; the original password is never stored. The JWT contains the user's ID and role, not the password or password hash. Send tokens only over HTTPS.</div>
+</main>
+</body>
+</html>

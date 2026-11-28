@@ -1,0 +1,408 @@
+Part A – Entity Identification and Attributes
+The BARAConnect system uses five major entities to store and manage its information.
+Entity	Attributes	Primary Key (PK)	Foreign Key (FK)
+UserAccount	UserID, Username, PasswordHash, Role, AccountStatus, CreatedAt	UserID	—
+Resident	ResidentID, UserID, FirstName, MiddleName, LastName, BirthDate, Sex, Address, ContactNumber, Email, DateRegistered	ResidentID	UserID → UserAccount.UserID
+InfoChangeRequest	ChangeRequestID, ResidentID, ReviewedByUserID, FieldToChange, CurrentValue, RequestedValue, RequestReason, RequestStatus, SubmittedAt, ReviewedAt	ChangeRequestID	ResidentID → Resident.ResidentID; ReviewedByUserID → UserAccount.UserID
+CertificateRequest	CertificateRequestID, ResidentID, ProcessedByUserID, CertificateType, Purpose, RequestStatus, DateRequested, DateReviewed	CertificateRequestID	ResidentID → Resident.ResidentID; ProcessedByUserID → UserAccount.UserID
+BarangayEvent	EventID, CreatedByUserID, EventTitle, Description, EventDate, EventTime, Location, EventStatus, CreatedAt	EventID	CreatedByUserID → UserAccount.UserID
+
+Explanation of the five entities
+1. UserAccount – Stores login credentials, user roles, and account status for Admins, Barangay Officials, and Residents.
+2. Resident – Stores the personal information and registration details of each resident.
+3. InfoChangeRequest – Stores requests submitted by residents who want to update their personal information.
+4. CertificateRequest – Stores residents' requests for barangay certificates and their processing status.
+5. BarangayEvent – Stores information about barangay activities, schedules, and events created by authorized officials.
+
+Part B – Entity Relationship Diagram (ERD)
+The ERD shows how the five entities are connected through primary keys, foreign keys, and relationships.
+
+Relationships and cardinality
+Relationship	Cardinality	Explanation
+UserAccount – Resident	1:0..1	One account can have zero or one resident profile.
+Resident – InfoChangeRequest	1:M	One resident can submit many information change requests.
+Resident – CertificateRequest	1:M	One resident can submit many certificate requests.
+UserAccount – InfoChangeRequest	1:M	One official account can review many information change requests.
+UserAccount – CertificateRequest	1:M	One official account can process many certificate requests.
+UserAccount – BarangayEvent	1:M	One official account can create many barangay events.
+
+Complete HTML ERD diagram
+This diagram uses Mermaid.js to automatically create the entity boxes and relationship connectors. It uses the same entity names and attributes from Part A.
+
+Save the code as baraconnect_erd.html.
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARAConnect - ERD</title>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            er: {
+                layoutDirection: 'LR',
+                minEntityWidth: 180,
+                minEntityHeight: 40,
+                entityPadding: 15
+            },
+            themeVariables: {
+                primaryColor: '#e8f0fe',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#2563eb',
+                lineColor: '#475569',
+                fontFamily: 'Arial, sans-serif'
+            }
+        });
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .diagram-wrapper {
+            width: 100%;
+            overflow: auto;
+            padding: 25px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-width: 1100px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend span {
+            padding: 8px 14px;
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                max-width: none;
+                box-shadow: none;
+                padding: 10px;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .diagram-wrapper {
+                overflow: visible;
+                border: none;
+            }
+
+            .mermaid {
+                min-width: 0;
+            }
+
+            @page {
+                size: A3 landscape;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>BARAConnect</h1>
+        <p>Barangay Resident Information and Records Management System</p>
+        <p><strong>Entity Relationship Diagram (ERD)</strong></p>
+    </div>
+
+    <div class="diagram-wrapper">
+        <pre class="mermaid">
+erDiagram
+
+    USERACCOUNT ||--o| RESIDENT : "has profile"
+    RESIDENT ||--o{ INFOCHANGEREQUEST : "submits"
+    RESIDENT ||--o{ CERTIFICATEREQUEST : "requests"
+
+    USERACCOUNT ||--o{ INFOCHANGEREQUEST : "reviews"
+    USERACCOUNT ||--o{ CERTIFICATEREQUEST : "processes"
+    USERACCOUNT ||--o{ BARANGAYEVENT : "creates"
+
+    USERACCOUNT {
+        int UserID PK
+        varchar Username
+        varchar PasswordHash
+        varchar Role
+        varchar AccountStatus
+        datetime CreatedAt
+    }
+
+    RESIDENT {
+        int ResidentID PK
+        int UserID FK
+        varchar FirstName
+        varchar MiddleName
+        varchar LastName
+        date BirthDate
+        varchar Sex
+        varchar Address
+        varchar ContactNumber
+        varchar Email
+        date DateRegistered
+    }
+
+    INFOCHANGEREQUEST {
+        int ChangeRequestID PK
+        int ResidentID FK
+        int ReviewedByUserID FK
+        varchar FieldToChange
+        varchar CurrentValue
+        varchar RequestedValue
+        text RequestReason
+        varchar RequestStatus
+        datetime SubmittedAt
+        datetime ReviewedAt
+    }
+
+    CERTIFICATEREQUEST {
+        int CertificateRequestID PK
+        int ResidentID FK
+        int ProcessedByUserID FK
+        varchar CertificateType
+        varchar Purpose
+        varchar RequestStatus
+        datetime DateRequested
+        datetime DateReviewed
+    }
+
+    BARANGAYEVENT {
+        int EventID PK
+        int CreatedByUserID FK
+        varchar EventTitle
+        text Description
+        date EventDate
+        time EventTime
+        varchar Location
+        varchar EventStatus
+        datetime CreatedAt
+    }
+        </pre>
+    </div>
+
+    <div class="legend">
+        <span><strong>PK</strong> = Primary Key</span>
+        <span><strong>FK</strong> = Foreign Key</span>
+        <span><strong>1</strong> = One</span>
+        <span><strong>o</strong> = Zero / Optional</span>
+        <span><strong>{</strong> = Many</span>
+    </div>
+
+    <div class="actions">
+        <button onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <div class="footer">
+        BARAConnect Database Design | Activity 4
+    </div>
+
+</div>
+</body>
+</html>
+
+
+
+How to use the diagram
+1. Open Notepad or VS Code.
+2. Paste the HTML code.
+3. Save it as baraconnect_erd.html.
+4. Select All Files as the save type.
+5. Open the file in Google Chrome while connected to the internet so Mermaid.js can load.
+6. Click Print / Save as PDF to export the diagram.
+For the hand-drawn ERD requirement: Use the diagram displayed in Chrome as your reference, then draw the five entities, their attributes, and connecting relationships neatly on paper. The HTML version is a digital reference; it does not replace the required hand-drawn submission.
+
+Part C – Data Dictionary
+The Data Dictionary explains the purpose, data type, size, and constraints of every field in the BARAConnect database.
+
+Note: The following definitions use MySQL data types. INT is used for ID fields, VARCHAR for text with a set maximum length, DATE for dates, and DATETIME for dates with time.
+1. Table Name: UserAccount
+Description: Stores the login information, role, and account status of all system users.
+Field Name	Data Type	Size	Constraints
+UserID	INT	—	PK, AUTO_INCREMENT, NOT NULL
+Username	VARCHAR	50	UNIQUE, NOT NULL
+PasswordHash	VARCHAR	255	NOT NULL
+Role	VARCHAR	20	NOT NULL, CHECK (Admin, Barangay Official, Resident)
+AccountStatus	VARCHAR	20	NOT NULL, CHECK (Active, Inactive)
+CreatedAt	DATETIME	—	NOT NULL
+
+2. Table Name: Resident
+Description: Stores the personal information and registration details of barangay residents.
+Field Name	Data Type	Size	Constraints
+ResidentID	INT	—	PK, AUTO_INCREMENT, NOT NULL
+UserID	INT	—	FK → UserAccount.UserID, UNIQUE, NOT NULL
+FirstName	VARCHAR	50	NOT NULL
+MiddleName	VARCHAR	50	NULL
+LastName	VARCHAR	50	NOT NULL
+BirthDate	DATE	—	NOT NULL
+Sex	VARCHAR	10	NOT NULL
+Address	VARCHAR	255	NOT NULL
+ContactNumber	VARCHAR	20	NULL
+Email	VARCHAR	100	NULL
+DateRegistered	DATE	—	NOT NULL
+
+3. Table Name: InfoChangeRequest
+Description: Stores requests from residents who want to change or correct their personal information.
+Field Name	Data Type	Size	Constraints
+ChangeRequestID	INT	—	PK, AUTO_INCREMENT, NOT NULL
+ResidentID	INT	—	FK → Resident.ResidentID, NOT NULL
+ReviewedByUserID	INT	—	FK → UserAccount.UserID, NULL
+FieldToChange	VARCHAR	50	NOT NULL
+CurrentValue	VARCHAR	255	NULL
+RequestedValue	VARCHAR	255	NOT NULL
+RequestReason	TEXT	—	NULL
+RequestStatus	VARCHAR	20	NOT NULL, CHECK (Pending, Approved, Rejected)
+SubmittedAt	DATETIME	—	NOT NULL
+ReviewedAt	DATETIME	—	NULL
+
+4. Table Name: CertificateRequest
+Description: Stores requests made by residents for barangay certificates and their processing information.
+Field Name	Data Type	Size	Constraints
+CertificateRequestID	INT	—	PK, AUTO_INCREMENT, NOT NULL
+ResidentID	INT	—	FK → Resident.ResidentID, NOT NULL
+ProcessedByUserID	INT	—	FK → UserAccount.UserID, NULL
+CertificateType	VARCHAR	100	NOT NULL
+Purpose	VARCHAR	255	NOT NULL
+RequestStatus	VARCHAR	20	NOT NULL, CHECK (Pending, Approved, Rejected)
+DateRequested	DATETIME	—	NOT NULL
+DateReviewed	DATETIME	—	NULL
+
+5. Table Name: BarangayEvent
+Description: Stores information about barangay events, including their schedules, locations, and status.
+Field Name	Data Type	Size	Constraints
+EventID	INT	—	PK, AUTO_INCREMENT, NOT NULL
+CreatedByUserID	INT	—	FK → UserAccount.UserID, NOT NULL
+EventTitle	VARCHAR	150	NOT NULL
+Description	TEXT	—	NULL
+EventDate	DATE	—	NOT NULL
+EventTime	TIME	—	NOT NULL
+Location	VARCHAR	150	NOT NULL
+EventStatus	VARCHAR	20	NOT NULL, CHECK (Published, Cancelled, Completed)
+CreatedAt	DATETIME	—	NOT NULL
+
+Important database constraint notes
+- PK (Primary Key): Uniquely identifies each record in a table.
+- FK (Foreign Key): Connects a field to a primary key in another table.
+- NOT NULL: Requires a field to have a value.
+- UNIQUE: Prevents duplicate values in a field.
+- AUTO_INCREMENT: Automatically generates the next ID number.
+- CHECK: Allows only values that meet a specified condition.
+- NULL: Allows a field to have no value.
+The ReviewedByUserID and ProcessedByUserID fields allow NULL because a request may still be waiting for an official to review it.
+
+Part C – Database Design Questions
+1. Why is database normalization important?
+
+Database normalization is important because it organizes information properly and avoids unnecessary duplicate records. It helps prevent problems when adding, updating, or deleting data. It also makes the database easier to maintain and keeps information consistent.
+
+2. Why should relationships between entities be identified?
+
+Relationships are important because they show how different tables are connected. In BARAConnect, the Resident table is connected to InfoChangeRequest and CertificateRequest. These relationships help the system identify which resident submitted a request and which official processed it.
+
+3. Why are Primary Keys and Foreign Keys important in a relational database?
+
+Primary Keys identify each record with a unique value, while Foreign Keys connect records from different tables. They help prevent duplicate identification and maintain accurate relationships between tables. For example, ResidentID identifies a resident, while the ResidentID in CertificateRequest connects a certificate request to its owner.
+
+4. What is the purpose of a Data Dictionary, and how is it different from an ERD?
+
+A Data Dictionary describes every field in a database, including its name, data type, size, and constraints. An ERD shows the entities, their attributes, and how they are connected. The Data Dictionary explains the details of each field, while the ERD provides a visual representation of the database structure.
+
+5. Choose one field from your Data Dictionary that has a CHECK, UNIQUE, or NOT NULL constraint. Explain what problem would happen in your system if that constraint were removed.
+
+The Username field in the UserAccount table has a UNIQUE constraint. If this constraint were removed, two or more users could have the same username. This could cause confusion during login and make it difficult for the system to identify the correct user account. Keeping the UNIQUE constraint ensures that every account has a different username.
+
+Reflection
+Proper database design improves system performance because information is organized and easier to retrieve. It also helps prevent unnecessary duplicate records through database normalization. Primary Keys and Foreign Keys make sure that records are properly connected and identified. Constraints help maintain accurate and valid information when users enter data. In BARAConnect, these rules help protect resident records and avoid incorrect requests. A well-designed database also makes it easier for Admins and Barangay Officials to manage information. Overall, proper database design makes the system more reliable, organized, and easier to maintain.

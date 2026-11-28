@@ -100,8 +100,8 @@ BARAConnect exposes a versioned REST API (`/api/v1`) secured via JWT Bearer toke
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/username/BARAConnect.git
-   cd BARAConnect
+   git clone https://github.com/sammyit/Baraconnect.git
+   cd Baraconnect
    ```
 
 2. **Install dependencies:**
